@@ -12,8 +12,11 @@ def judge(f, ai, v):
         pts += a.get("score", 0)
         notes.append(f"{label}: {a.get('score', 0)}/2. {a.get('evidence', 'No evidence found.')}")
     k = f["kid_per_min"]
-    pts += 2 if k >= 8 else 1 if k >= 4 else 0
-    notes.append(f"Children spoke {k} times per minute ({f['kid_turns']} turns by {f['kids']} children).")
+    if k is None:
+        notes.append("Child participation could not be measured (no speaker labels in this recording).")
+    else:
+        pts += 2 if k >= 8 else 1 if k >= 4 else 0
+        notes.append(f"Children spoke {k} times per minute ({f['kid_turns']} turns by {f['kids']} children).")
     if v["face_pct"] < 10:
         pts -= 1
         notes.append("A face was visible in very few sampled frames. Was the camera off or the face hidden?")

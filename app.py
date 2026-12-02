@@ -12,13 +12,9 @@ st.set_page_config(page_title="Class Quality Checker")
 st.title("Class Quality Checker")
 st.caption("Upload a class recording to get a quality rating with reasons. Files are deleted after processing.")
 
-# password = os.getenv("APP_PASSWORD")                  # optional (so recordings stay private)
-# if password and st.text_input("Password", type="password") != password:
-#     st.stop()
-
 video = st.file_uploader("Class recording", type=["mp4", "mkv", "mov", "webm"])
 vtt = st.file_uploader("Transcript (.vtt, optional - skips speech-to-text)", type=["vtt"])
-minutes = st.slider("If there is no transcript: minutes of speech to transcribe", 5, 60, 25)
+minutes = st.slider("If there is no transcript: minutes of speech to transcribe", 5, 60, 10)
 
 def save(upload, suffix):
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as f:
@@ -39,8 +35,10 @@ def assess(video, vtt, minutes):
         f = features(rows, teacher)
         unknown = len({r[2] for r in rows}) == 1           # Whisper gives no speaker names
         if unknown:
-            f["kid_turns"] = ai.get("child_replies", 0)
-            f["kid_per_min"] = round(f["kid_turns"] / max(f["mins"], 1), 1)
+            f["teacher"] = "not identified"
+            replies = ai.get("child_replies") or 0
+            f["kid_turns"] = replies
+            f["kid_per_min"] = round(replies / max(f["mins"], 1), 1) if replies else None
             f["kids"] = ai.get("kids_named", 0)
         v = look(mp4)
         grade, pts, notes = judge(f, ai, v)
